@@ -1,0 +1,102 @@
+services:
+  bar-assistant-meilisearch:
+    image: docker.io/getmeili/meilisearch:v1.50 # never 'latest': index format changes between releases
+    container_name: bar-assistant-meilisearch
+    restart: unless-stopped
+    security_opt: ['no-new-privileges:true']
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${BAR_MEILI_MASTER_KEY:?Meilisearch master key required} # openssl rand -hex 32
+      MEILI_NO_ANALYTICS: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent http://localhost:7700/health > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    ports:
+      - "8462:7700" # browser talks to Meilisearch directly, so this must be reachable at BAR_MEILISEARCH_URL
+    volumes:
+      - ${LOCAL_PREFIX-/volume1/Docker}/bar-assistant/meilisearch:/meili_data
+    logging:
+      driver: loki
+      options:
+        loki-url: "http://loki.${NETWORK_DOMAIN-bricksandblocks.net}:3100/loki/api/v1/push"
+        loki-retries: 5
+        max-size: 100m
+        mode: "non-blocking"
+
+  bar-assistant-redis:
+    image: docker.io/library/redis:8
+    container_name: bar-assistant-redis
+    restart: unless-stopped
+    security_opt: ['no-new-privileges:true']
+    environment:
+      ALLOW_EMPTY_PASSWORD: "yes"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging:
+      driver: loki
+      options:
+        loki-url: "http://loki.${NETWORK_DOMAIN-bricksandblocks.net}:3100/loki/api/v1/push"
+        loki-retries: 5
+        max-size: 100m
+        mode: "non-blocking"
+
+  bar-assistant:
+    image: docker.io/barassistant/server:v6
+    container_name: bar-assistant
+    restart: unless-stopped
+    security_opt: ['no-new-privileges:true']
+    depends_on:
+      bar-assistant-meilisearch:
+        condition: service_healthy
+      bar-assistant-redis:
+        condition: service_healthy
+    environment:
+      APP_URL: ${BAR_API_URL-https://bar-api.${NETWORK_DOMAIN-bricksandblocks.net}}
+      MEILISEARCH_HOST: http://bar-assistant-meilisearch:7700
+      MEILISEARCH_KEY: ${BAR_MEILI_MASTER_KEY:?Meilisearch master key required}
+      REDIS_HOST: bar-assistant-redis
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+      # Leave on to register the first account, then set false
+      ALLOW_REGISTRATION: ${BAR_ALLOW_REGISTRATION-true}
+    ports:
+      - "8461:8080"
+    volumes:
+      # SQLite database, uploads. Create first and chown 33:33 (www-data):
+      #   sudo mkdir -p /volume1/Docker/bar-assistant/data && sudo chown 33:33 /volume1/Docker/bar-assistant/data
+      - ${LOCAL_PREFIX-/volume1/Docker}/bar-assistant/data:/var/www/cocktails/storage/bar-assistant
+    logging:
+      driver: loki
+      options:
+        loki-url: "http://loki.${NETWORK_DOMAIN-bricksandblocks.net}:3100/loki/api/v1/push"
+        loki-retries: 5
+        max-size: 100m
+        mode: "non-blocking"
+
+  bar-assistant-salt-rim:
+    image: docker.io/barassistant/salt-rim:v5
+    container_name: bar-assistant-salt-rim
+    restart: unless-stopped
+    security_opt: ['no-new-privileges:true']
+    depends_on:
+      - bar-assistant
+    environment:
+      # Both URLs are used by the browser, so they must be the public addresses
+      API_URL: ${BAR_API_URL-https://bar-api.${NETWORK_DOMAIN-bricksandblocks.net}}
+      MEILISEARCH_URL: ${BAR_MEILISEARCH_URL-https://bar-search.${NETWORK_DOMAIN-bricksandblocks.net}}
+    ports:
+      - "8460:8080"
+    logging:
+      driver: loki
+      options:
+        loki-url: "http://loki.${NETWORK_DOMAIN-bricksandblocks.net}:3100/loki/api/v1/push"
+        loki-retries: 5
+        max-size: 100m
+        mode: "non-blocking"
