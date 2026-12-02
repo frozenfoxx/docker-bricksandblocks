@@ -1,0 +1,82 @@
+services:
+  bar-assistant-meilisearch:
+    image: docker.io/getmeili/meilisearch:v1.50 # never 'latest': index format changes between releases
+    container_name: bar-assistant-meilisearch
+    restart: unless-stopped
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${BAR_MEILI_MASTER_KEY:?Meilisearch master key required} # openssl rand -hex 32
+      MEILI_NO_ANALYTICS: "true"
+    ports:
+      - "8462:7700" # browser talks to Meilisearch directly, so this must be reachable at BAR_MEILISEARCH_URL
+    volumes:
+      - bar-assistant-meilisearch:/meili_data
+    extends:
+      file: ${ROOT_DIR-../..}/lib/logging.yml
+      service: logging-loki
+
+  bar-assistant-redis:
+    image: docker.io/library/redis:8
+    container_name: bar-assistant-redis
+    restart: unless-stopped
+    environment:
+      ALLOW_EMPTY_PASSWORD: "yes"
+    extends:
+      file: ${ROOT_DIR-../..}/lib/logging.yml
+      service: logging-loki
+
+  bar-assistant:
+    image: docker.io/barassistant/server:v6
+    container_name: bar-assistant
+    restart: unless-stopped
+    depends_on:
+      - bar-assistant-meilisearch
+      - bar-assistant-redis
+    environment:
+      APP_URL: ${BAR_API_URL-https://bar-api.${NETWORK_DOMAIN-bricksandblocks.net}}
+      MEILISEARCH_HOST: http://bar-assistant-meilisearch:7700
+      MEILISEARCH_KEY: ${BAR_MEILI_MASTER_KEY:?Meilisearch master key required}
+      REDIS_HOST: bar-assistant-redis
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+      # Leave on to register the first account, then set false
+      ALLOW_REGISTRATION: ${BAR_ALLOW_REGISTRATION-true}
+    ports:
+      - "8461:8080"
+    volumes:
+      # SQLite database, uploads; must be owned by 33:33 (www-data)
+      - bar-assistant-data:/var/www/cocktails/storage/bar-assistant
+    extends:
+      file: ${ROOT_DIR-../..}/lib/logging.yml
+      service: logging-loki
+
+  bar-assistant-salt-rim:
+    image: docker.io/barassistant/salt-rim:v5
+    container_name: bar-assistant-salt-rim
+    restart: unless-stopped
+    depends_on:
+      - bar-assistant
+    environment:
+      # Both URLs are used by the browser, so they must be the public addresses
+      API_URL: ${BAR_API_URL-https://bar-api.${NETWORK_DOMAIN-bricksandblocks.net}}
+      MEILISEARCH_URL: ${BAR_MEILISEARCH_URL-https://bar-search.${NETWORK_DOMAIN-bricksandblocks.net}}
+    ports:
+      - "8460:8080"
+    extends:
+      file: ${ROOT_DIR-../..}/lib/logging.yml
+      service: logging-loki
+
+volumes:
+  bar-assistant-data:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "addr=${DATA_HOST},nolock,soft,rw"
+      device: ":/volume1/Docker/bar-assistant/data"
+
+  bar-assistant-meilisearch:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "addr=${DATA_HOST},nolock,soft,rw"
+      device: ":/volume1/Docker/bar-assistant/meilisearch"
