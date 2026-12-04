@@ -1,6 +1,6 @@
 services:
   openshock-postgres:
-    image: docker.io/library/postgres:18
+    image: docker.io/library/postgres:19
     container_name: openshock-postgres
     restart: unless-stopped
     security_opt: ['no-new-privileges:true']
