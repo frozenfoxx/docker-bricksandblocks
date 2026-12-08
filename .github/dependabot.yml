@@ -42,11 +42,6 @@ updates:
           - "*"
         update-types:
           - "major"
-    # Postgres major versions change the on-disk format, so a new major tag
-    # starts an empty cluster instead of reading the old data. Those upgrades
-    # are done by hand, one service at a time, see docs/Postgres.md.
-    # "*postgres" covers "postgres", "library/postgres" and "immich-app/postgres".
-    # Minor, patch and digest updates still arrive in the container-images group.
     ignore:
       - dependency-name: "*postgres"
         update-types:
