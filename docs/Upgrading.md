@@ -18,6 +18,7 @@ Things to know:
 
 * Dependabot only matches files whose names end in `compose.yml` or `-compose.yaml` and similar (for example `diun-compose.yml`). A file such as `compose/media/sonarr.yml` is not scanned, whatever directory it is in. Rename a file to the `-compose` form if you want Dependabot to track it.
 * Images on a floating tag such as `:latest` have nothing for Dependabot to bump. DIUN covers those.
+* Postgres major versions are ignored, because they need a dump and restore. Minor and patch updates still come through. See [Postgres](Postgres.md) for the manual upgrade.
 
 To apply an update, merge the pull request, then on each affected host:
 
