@@ -42,3 +42,7 @@ updates:
           - "*"
         update-types:
           - "major"
+    ignore:
+      - dependency-name: "*postgres"
+        update-types:
+          - "version-update:semver-major"
