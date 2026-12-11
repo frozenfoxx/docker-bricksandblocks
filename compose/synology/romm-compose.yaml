@@ -1,6 +1,6 @@
 services:
   romm-db:
-    image: docker.io/library/postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328 # Postgres 18 (18.7)
+    image: docker.io/library/postgres:18 # floats on 18.x by choice; never latest (a major bump starts an empty cluster)
     container_name: romm-db
     restart: unless-stopped
     security_opt: ['no-new-privileges:true']
@@ -26,7 +26,7 @@ services:
 
   romm:
     # 'latest'/version tags are the full image (EmulatorJS cores bundled); '-slim' needs a CDN at play time
-    image: docker.io/rommapp/romm:latest@sha256:2a25d29b01e74189b6d64565a9a71ca4c5bd578a2acf45abdc13477599da7076 # latest (v5.5.2)
+    image: docker.io/rommapp/romm:latest # floats by choice; update with docker compose pull
     container_name: romm
     user: "1028:65536" # 'staff' user/group
     restart: unless-stopped
