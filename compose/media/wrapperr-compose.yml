@@ -16,10 +16,10 @@ services:
       - PLEX_AUTH=true
       # Docker bridge networks; lets Traefik's X-Forwarded-For through for real client IPs
       - TRUSTED_PROXIES=${WRAPPERR_TRUSTED_PROXIES-172.16.0.0/12}
-      # Set to true once configured to turn off the admin pages entirely
-      - DISABLE_ADMIN_PAGE=${WRAPPERR_DISABLE_ADMIN_PAGE-false}
+      # Admin pages are off unless WRAPPERR_DISABLE_ADMIN_PAGE=false is set for setup
+      - DISABLE_ADMIN_PAGE=${WRAPPERR_DISABLE_ADMIN_PAGE-true}
     ports:
-      - 8282:8282
+      - 9494:8282
     volumes:
       - wrapperr-config:/app/config
     extends:
