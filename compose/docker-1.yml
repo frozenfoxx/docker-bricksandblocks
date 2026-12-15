@@ -15,6 +15,7 @@ include:
   - path: media/seerr.yml
   - path: media/plex.yml
   - path: media/tautulli.yml
+  - path: media/wrapperr-compose.yml
   - path: prometheus/cadvisor.yml
   - path: prometheus/node_exporter.yml
   - path: containers/diun-compose.yml
