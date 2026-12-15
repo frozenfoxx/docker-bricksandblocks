@@ -1,6 +1,6 @@
 ---
 # Wrapperr: yearly "wrapped" stats for Plex users, fed by Tautulli.
-# See docs/Wrapperr.md for first-run setup before exposing it through Traefik.
+# See docs/Wrapperr.md for first-run setup before adding the Traefik route.
 services:
   wrapperr:
     image: aunefyren/wrapperr:v3.4.0@sha256:08a4c1048ad3af187ec4a78cba107b46af287e33d32f7a4f8db0cf38fbd7909f # v3.4.0
@@ -20,15 +20,6 @@ services:
       - DISABLE_ADMIN_PAGE=${WRAPPERR_DISABLE_ADMIN_PAGE-false}
     ports:
       - 8282:8282
-    labels:
-      # Stays off until WRAPPERR_PUBLIC=true, so nobody can claim the admin account first
-      - "traefik.enable=${WRAPPERR_PUBLIC-false}"
-      - "traefik.http.routers.wrapperr.rule=Host(`wrapperr.${NETWORK_DOMAIN-bricksandblocks.net}`)"
-      - "traefik.http.routers.wrapperr.entrypoints=websecure"
-      - "traefik.http.routers.wrapperr.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.wrapperr.service=wrapperr"
-      - "traefik.http.services.wrapperr.loadbalancer.server.port=8282"
-      - "traefik.http.services.wrapperr.loadbalancer.server.scheme=http"
     volumes:
       - wrapperr-config:/app/config
     extends:

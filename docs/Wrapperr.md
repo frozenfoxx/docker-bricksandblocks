@@ -1,24 +1,23 @@
 # Wrapperr
 
-[Wrapperr](https://github.com/aunefyren/wrapperr) builds a yearly "wrapped" report for each Plex user from Tautulli's watch history. It is deployed via the [compose](../compose/media/wrapperr-compose.yml) file on `docker-1`, served on port `8282`, and published through Traefik at `wrapperr.${NETWORK_DOMAIN}` once enabled.
+[Wrapperr](https://github.com/aunefyren/wrapperr) builds a yearly "wrapped" report for each Plex user from Tautulli's watch history. It is deployed via the [compose](../compose/media/wrapperr-compose.yml) file on `docker-1`, served on port `8282`, and published through Traefik at `wrapperr.bricksandblocks.net` by a dynamic config file in Traefik's `conf` volume.
 
 ## First-run setup
 
-Wrapperr lets the first visitor create its admin account, so the Traefik route stays off until that is done.
+Wrapperr lets the first visitor create its admin account, so add the Traefik route only after that is done.
 
 1. Create the config directory on the data host and make it writable by `1000:50` (the container's `PUID`/`PGID`): `/volume1/Docker/wrapperr/config`.
-2. Deploy with `task deploy -- compose/docker-1.yml` (or the single file). `WRAPPERR_PUBLIC` is unset, so Traefik ignores the container.
+2. Deploy with `task deploy -- compose/docker-1.yml` (or the single file).
 3. Open `http://<docker-1>:8282/admin` from the LAN and create the admin account. Turn on TOTP under the admin settings.
 4. Under **Tautulli**, connect to `http://tautulli:8181` (same Docker network) with Tautulli's API key (Tautulli → Settings → Web Interface → API Key).
 5. Pick the date range (usually Jan 1 to Dec 31) and the stats to show, then test with your own Plex login.
-6. Set `WRAPPERR_PUBLIC=true` in `.env` and redeploy to publish the Traefik route.
+6. Add a Traefik dynamic config routing `wrapperr.bricksandblocks.net` to `http://docker-1.bricksandblocks.net:8282`. Traefik picks it up without a restart.
 7. Optional: once settings are final, set `WRAPPERR_DISABLE_ADMIN_PAGE=true` and redeploy to turn off the admin pages entirely. Set it back to `false` to change settings.
 
 ## Settings
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `WRAPPERR_PUBLIC` | `false` | Enables the Traefik route. |
 | `WRAPPERR_DISABLE_ADMIN_PAGE` | `false` | Turns off the admin pages. |
 | `WRAPPERR_APPLICATION_NAME` | `BricksandBlocks Wrapped` | Title shown to users. |
 | `WRAPPERR_TRUSTED_PROXIES` | `172.16.0.0/12` | Proxies allowed to set `X-Forwarded-For`; covers Docker bridge networks, so Traefik is trusted. |
