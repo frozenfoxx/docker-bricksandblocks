@@ -1,0 +1,41 @@
+---
+# Wrapperr: yearly "wrapped" stats for Plex users, fed by Tautulli.
+# See docs/Wrapperr.md for first-run setup before adding the Traefik route.
+services:
+  wrapperr:
+    image: aunefyren/wrapperr:v3.4.0@sha256:08a4c1048ad3af187ec4a78cba107b46af287e33d32f7a4f8db0cf38fbd7909f # v3.4.0
+    container_name: wrapperr
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=50 # 'staff' group
+      - TIMEZONE=America/Los_Angeles
+      - APPLICATION_NAME=${WRAPPERR_APPLICATION_NAME-BricksandBlocks Wrapped}
+      - APPLICATION_URL=https://wrapperr.${NETWORK_DOMAIN-bricksandblocks.net}
+      # Only viewers who sign in with a Plex account that can reach the server see stats
+      - PLEX_AUTH=true
+      # Docker bridge networks; lets Traefik's X-Forwarded-For through for real client IPs
+      - TRUSTED_PROXIES=${WRAPPERR_TRUSTED_PROXIES-172.16.0.0/12}
+      # true also blocks viewer Plex sign-in in v3.4.0, so only use it to take Wrapperr offline
+      - DISABLE_ADMIN_PAGE=${WRAPPERR_DISABLE_ADMIN_PAGE-false}
+    ports:
+      - 9494:8282
+    volumes:
+      - wrapperr-config:/app/config
+    extends:
+      file: ${ROOT_DIR-../..}/lib/logging.yml
+      service: logging-loki
+    healthcheck:
+      test: curl -fsS -o /dev/null http://localhost:8282/ || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 30s
+      retries: 3
+
+volumes:
+  wrapperr-config:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "addr=${DATA_HOST},nolock,soft,rw"
+      device: ":/volume1/Docker/wrapperr/config"
