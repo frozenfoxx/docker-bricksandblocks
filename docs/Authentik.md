@@ -127,7 +127,7 @@ Per hop:
 4. Watch `docker logs --follow authentik` until migrations finish.
 5. Log in, then confirm the worker is processing tasks under System → Tasks.
 
-Check each release's notes for compose changes before the hop. Past examples: 2025.10 removed Redis (service, volume, `AUTHENTIK_REDIS__HOST`, `depends_on`; deploy with `--remove-orphans`), 2025.12 moved file storage to `/data` (media under `/data/media`) and enforced unique group names, 2026.8 added trusted-proxy enforcement and `AUTHENTIK_WEB__BASE_URL`.
+Check each release's notes for compose changes before the hop. Past examples: 2025.10 removed Redis (service, volume, `AUTHENTIK_REDIS__HOST`, `depends_on`; deploy with `--remove-orphans`), 2025.12 moved file storage to `/data` (media under `/data/media`) and enforced unique group names, 2026.8 added trusted-proxy enforcement and `AUTHENTIK_WEB__BASE_URL`, 2026.11 made `AUTHENTIK_WEB__BASE_URL` mandatory, removed multi-tenancy (`AUTHENTIK_TENANTS__*`), and rebuilds the events index during migration.
 
 Outposts must run the same version as the server; upgrade them in the same window.
 
