@@ -12,6 +12,7 @@ services:
       TZ: America/Los_Angeles
       # Traefik serves HTTPS
       INSECURE_USE_HTTP: "true"
+      TRUST_PROXY: ${NIGHTSCOUT_TRUST_PROXY-1}
       NIGHTSCOUT_HOSTNAME: 0.0.0.0
       BASE_URL: https://nightscout.${NETWORK_DOMAIN-bricksandblocks.net}
       MONGO_CONNECTION: mongodb://nightscout-mongo:27017/nightscout
