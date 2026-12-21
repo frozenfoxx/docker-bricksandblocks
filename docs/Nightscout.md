@@ -28,6 +28,10 @@ Trio loops on the phone with the CGM and pump directly, so a Nightscout outage s
 
 `AUTH_DEFAULT_ROLES` is `denied`, so nothing is visible without signing in. Don't hand out the API secret to followers, since it grants full write access. Instead create a subject under *Admin Tools → Subjects* with the `readable` role and share its access token. Follower apps such as LoopFollow or Nightguard take the URL with `?token=<token>`, or the token in their settings.
 
+A wrong API secret or token adds a delay keyed on the client's address. `TRUST_PROXY` tells Nightscout how many proxy hops to trust when reading that address from `X-Forwarded-For`, so a caller can't forge it to dodge the delay. It defaults to `1`, for Traefik alone. Set `NIGHTSCOUT_TRUST_PROXY=2` if the hostname is ever proxied by Cloudflare (orange cloud).
+
+> **Note:** Port `14337` is published on the host, so clients on the LAN can skip Traefik and still forge the header. Setting `NIGHTSCOUT_TRUST_PROXY` to Traefik's own address instead of a hop count closes that, at the cost of updating it if Traefik moves. Removing the variable restores the pre-15.0.9 behaviour.
+
 ## Connecting Trio
 
 In Trio, under *Settings → Services → Nightscout*:
@@ -38,7 +42,7 @@ In Trio, under *Settings → Services → Nightscout*:
 
 Readings, loop status and predictions should appear on the Nightscout page within one loop cycle (about five minutes). The `openaps` plugin draws Trio's prediction lines, and the pills at the top show IOB, COB, pump reservoir and battery, and site/sensor ages.
 
-The plugin list, units and access role can be changed in `.env` with `NIGHTSCOUT_ENABLE`, `NIGHTSCOUT_DISPLAY_UNITS` (`mg/dl` or `mmol`) and `NIGHTSCOUT_AUTH_DEFAULT_ROLES`.
+The plugin list, units, access role and proxy trust can be changed in `.env` with `NIGHTSCOUT_ENABLE`, `NIGHTSCOUT_DISPLAY_UNITS` (`mg/dl` or `mmol`), `NIGHTSCOUT_AUTH_DEFAULT_ROLES` and `NIGHTSCOUT_TRUST_PROXY`.
 
 ## Backups
 
