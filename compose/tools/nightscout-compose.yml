@@ -12,9 +12,6 @@ services:
       TZ: America/Los_Angeles
       # Traefik serves HTTPS
       INSECURE_USE_HTTP: "true"
-      # Proxy hops to trust for the client address, so the failed-login delay
-      # can't be dodged with a forged X-Forwarded-For. 1 is Traefik alone, use 2
-      # if Cloudflare proxies the hostname
       TRUST_PROXY: ${NIGHTSCOUT_TRUST_PROXY-1}
       NIGHTSCOUT_HOSTNAME: 0.0.0.0
       BASE_URL: https://nightscout.${NETWORK_DOMAIN-bricksandblocks.net}

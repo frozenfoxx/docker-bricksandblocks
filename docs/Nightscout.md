@@ -2,7 +2,7 @@
 
 [Nightscout](https://nightscout.github.io) (cgm-remote-monitor) is a remote CGM monitor. [Trio](https://github.com/nightscout/Trio) uploads glucose readings, loop status, predictions and treatments to it, and caregivers follow along in a browser or a follower app.
 
-[nightscout.yml](../compose/tools/nightscout.yml) runs two containers:
+[nightscout-compose.yml](../compose/tools/nightscout-compose.yml) runs two containers:
 
 * `nightscout`: the web app and API, published on `14337` as plain HTTP for Traefik.
 * `nightscout-mongo`: MongoDB 5.0, the series upstream's compose uses. Its data lives on a local bind mount (`${LOCAL_PREFIX}/nightscout-mongo`) and is backed up as dumps, see [Backups](#backups).
@@ -18,7 +18,7 @@ Trio loops on the phone with the CGM and pump directly, so a Nightscout outage s
 3. Deploy:
 
    ```shell
-   task deploy -- compose/tools/nightscout.yml
+   task deploy -- compose/tools/nightscout-compose.yml
    ```
 
 4. Copy [configs/traefik/nightscout.yml](../configs/traefik/nightscout.yml) into the Traefik dynamic config share (`/volume1/Docker/traefik/conf`). Replace the backend host in it if Nightscout isn't on `docker-2`. The `*.bricksandblocks.net` wildcard certificate already covers `nightscout.bricksandblocks.net`.
