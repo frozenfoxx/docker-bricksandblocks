@@ -105,6 +105,11 @@ tasks:
       - git clone https://github.com/frozenfoxx/taskfiles.git .taskfiles
       - git pull --rebase
 
+  update:cloudflare:
+    desc: Update the Cloudflare ranges Traefik accepts
+    cmds:
+      - ./scripts/update_cloudflare_ips.sh
+
   upgrade:
     desc: "Upgrade a container"
     cmds:

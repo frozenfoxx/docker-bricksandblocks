@@ -1,0 +1,63 @@
+###############################################################################
+# External Traefik hardening (Traefik file provider)                          #
+#                                                                             #
+# Drop this into the directory the external Traefik watches                    #
+# (`--providers.file.directory`, the `traefik-conf` volume mounted at /conf).  #
+# Restart Traefik afterwards, see docs/Traefik.md.                            #
+#                                                                             #
+# block-probes works as soon as the file is loaded. The `edge` and             #
+# `edge-media` chains do nothing until a router lists one of them:             #
+#   middlewares:                                                              #
+#     - edge                                                                  #
+#                                                                             #
+# The chains need cloudflare-only from cloudflare.yml, which                   #
+# update_cloudflare_ips.sh writes. Load that file first.                      #
+###############################################################################
+
+http:
+  routers:
+    # Answers common scanner paths with a 418 from Traefik itself, on every
+    # host. Dotfiles match in the first two path segments only, so files inside
+    # Gitea repositories stay reachable.
+    block-probes:
+      rule: >-
+        PathRegexp(`(?i)^/([^/]+/)?\.(env|git|aws|ssh|svn|hg|vscode|idea|docker|kube|npmrc|htpasswd|htaccess|ds_store|claude|mcp|gem|prisma)([./_-].*)?$`)
+        || PathRegexp(`(?i)^/(wp-|wordpress|phpmyadmin|cgi-bin|vendor/|actuator)`)
+        || PathRegexp(`(?i)^/[^/]+\.(php|aspx?|jsp|cgi|sql|bak|old|ppk|pem|sqlite)$`)
+      priority: 100000
+      entryPoints:
+        - websecure
+      service: noop@internal
+      tls: {}
+
+  middlewares:
+    # Count per visitor using the address Cloudflare reports. Keep these behind
+    # cloudflare-only, otherwise the header can be forged.
+    ratelimit-default:
+      rateLimit:
+        average: 10
+        period: 1s
+        burst: 100
+        sourceCriterion:
+          requestHeaderName: Cf-Connecting-Ip
+
+    ratelimit-media:
+      rateLimit:
+        average: 50
+        period: 1s
+        burst: 200
+        sourceCriterion:
+          requestHeaderName: Cf-Connecting-Ip
+
+    edge:
+      chain:
+        middlewares:
+          - cloudflare-only
+          - ratelimit-default
+
+    # Busier apps: jellyfin, immich, bookorbit
+    edge-media:
+      chain:
+        middlewares:
+          - cloudflare-only
+          - ratelimit-media

@@ -51,6 +51,7 @@ task setup
 * **Destroy a service**: `task destroy -- compose/[role].yml`
 * **Check a service's logs**: `docker logs --follow [role]`
 * **Pull the latest containers for a service**: `task upgrade -- compose/[role].yml`
+* **Update the Cloudflare ranges Traefik accepts**: `task update:cloudflare`
 * **Update repository**: `task update`
 
 # Contribution
