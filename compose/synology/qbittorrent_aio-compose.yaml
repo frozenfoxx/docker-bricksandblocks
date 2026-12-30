@@ -1,7 +1,7 @@
 services:
   gluetun_protonvpn-wg:
-    #image: qmcgaw/gluetun:v3.41.3
-    image: qmcgaw/gluetun:latest
+    image: qmcgaw/gluetun:v3.41.3
+    #image: qmcgaw/gluetun:latest
     container_name: gluetun_protonvpn
     restart: unless-stopped
     cap_add:
@@ -19,7 +19,7 @@ services:
       - VPN_TYPE=wireguard
       - WIREGUARD_PRIVATE_KEY=${GLUETUN_WIREGUARD_PRIVATE_KEY}
       - WIREGUARD_ADDRESSES=${GLUETUN_WIREGUARD_ADDRESSES}
-      - VPN_INTERFACE_MTU=${GLUETUN_VPN_INTERFACE_MTU-1320}
+      - WIREGUARD_MTU=${GLUETUN_VPN_INTERFACE_MTU-1320}
       - SERVER_COUNTRIES=${GLUETUN_SERVER_COUNTRIES}
       # - BLOCK_MALICIOUS=off
       # - BLOCK_SURVEILLANCE=off
