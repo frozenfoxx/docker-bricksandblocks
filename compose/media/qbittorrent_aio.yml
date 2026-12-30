@@ -64,29 +64,29 @@ services:
       file: ${ROOT_DIR-../..}/lib/logging.yml
       service: logging-loki
 
- qbittorrent:
-   image: lscr.io/linuxserver/qbittorrent:latest
-   container_name: qbittorrent
-   restart: unless-stopped
-   network_mode: "service:gluetun_protonvpn-wg"
-   depends_on:
-     gluetun_protonvpn-wg:
-       condition: service_started
-   environment:
-     - PUID=1028 # 'staff' user
-     - PGID=50 # 'staff' group
-     - DOCKER_MODS=ghcr.io/t-anc/gsp-qbittorent-gluetun-sync-port-mod:main
-     - GSP_GTN_API_KEY=${GSP_GTN_API_KEY}
-     - GSP_MINIMAL_LOGS=false
-     #- TORRENTING_PORT="${QBITTORRENT_TOR_PORT}"
-     - TZ=America/Los_Angeles
-     - WEBUI_PORT=${QBITTORRENT_WEBUI-49893}
-   volumes:
-     - qbittorrent-config:/config
-     - qbittorrent-data:/data/downloads
-   extends:
-     file: ${ROOT_DIR-../..}/lib/logging.yml
-     service: logging-loki
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    restart: unless-stopped
+    network_mode: "service:gluetun_protonvpn-wg"
+    depends_on:
+      gluetun_protonvpn-wg:
+        condition: service_started
+    environment:
+      - PUID=1028 # 'staff' user
+      - PGID=50 # 'staff' group
+      - DOCKER_MODS=ghcr.io/t-anc/gsp-qbittorent-gluetun-sync-port-mod:main
+      - GSP_GTN_API_KEY=${GSP_GTN_API_KEY}
+      - GSP_MINIMAL_LOGS=false
+      #- TORRENTING_PORT="${QBITTORRENT_TOR_PORT}"
+      - TZ=America/Los_Angeles
+      - WEBUI_PORT=${QBITTORRENT_WEBUI-49893}
+    volumes:
+      - qbittorrent-config:/config
+      - qbittorrent-data:/data/downloads
+    extends:
+      file: ${ROOT_DIR-../..}/lib/logging.yml
+      service: logging-loki
 
 volumes:
   gluetun-data:
