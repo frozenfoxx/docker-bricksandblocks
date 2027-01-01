@@ -16,6 +16,7 @@ services:
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.websecure.transport.respondingtimeouts.readtimeout=3600s" # Default of 60s cuts off large uploads
 
       # Certificate Resolvers
       - "--certificatesresolvers.letsencrypt.acme.dnschallenge=true"
