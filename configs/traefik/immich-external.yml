@@ -1,0 +1,40 @@
+################################################################################
+# Immich external route (Traefik file provider)                                #
+#                                                                              #
+# Drop this into the directory the external Traefik watches                    #
+# (`--providers.file.directory`, the `traefik-conf` volume mounted at /conf,   #
+# i.e. /volume1/Docker/traefik/conf), then restart traefik.                    #
+#                                                                              #
+# Requests arrive through Cloudflare, which limits how large an upload can be. #
+# Local devices use immich-internal.yml on the internal Traefik instead.       #
+#                                                                              #
+# The edge-media chain comes from security.yml, which needs cloudflare.yml.    #
+# Have both in place first, otherwise this route returns 404.                  #
+#                                                                              #
+# The file provider does NOT expand environment variables, so replace the      #
+# placeholders below before use:                                               #
+#   immich.bricksandblocks.net   -> the domain Immich is served on             #
+#   docker-2.bricksandblocks.net -> the host running immich-compose.yml        #
+#   2283                         -> the published port from that compose file, #
+#                                   if you changed it                          #
+################################################################################
+
+http:
+  routers:
+    immich:
+      rule: "Host(`immich.bricksandblocks.net`)"
+      entryPoints:
+        - websecure
+      middlewares:
+        - edge-media
+      service: immich
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: "*.bricksandblocks.net"
+
+  services:
+    immich:
+      loadBalancer:
+        servers:
+          - url: "http://docker-2.bricksandblocks.net:2283"
