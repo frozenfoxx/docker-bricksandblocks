@@ -29,7 +29,7 @@ Use `edge-media` for apps that load many files at once, such as Jellyfin, Immich
 Cloudflare refuses requests over 100 MB on the Free and Pro plans, which blocks large videos. Local devices can skip it by reaching Immich through the internal Traefik on the same hostname:
 
 1. Redeploy the internal Traefik to pick up its longer upload timeout.
-2. Copy [configs/traefik/immich.yml](../configs/traefik/immich.yml) to `/volume1/Docker/traefik/conf-internal/`, then run `docker restart traefik-internal`.
+2. Copy [immich-internal.yml](../configs/traefik/immich-internal.yml) to `/volume1/Docker/traefik/conf-internal/`, then run `docker restart traefik-internal`.
 3. Check the route before changing DNS, using the address of the host running the internal Traefik. It should print `200`:
 
    ```shell
@@ -37,6 +37,10 @@ Cloudflare refuses requests over 100 MB on the Free and Pro plans, which blocks 
    ```
 
 4. Add a local DNS record on the router pointing `immich.bricksandblocks.net` at that address. Leave the public Cloudflare record alone.
+
+The external Traefik keeps serving the same hostname through Cloudflare, using [immich-external.yml](../configs/traefik/immich-external.yml) in `/volume1/Docker/traefik/conf`.
+
+> **Note:** Each folder should hold only one Immich file. If an older `immich.yml` is still there, remove it before restarting that Traefik. Both files define the same router, so Traefik uses one and ignores the other.
 
 > **Note:** Away from home, large uploads need WireGuard with the router as its DNS server. Everything else still works through Cloudflare.
 

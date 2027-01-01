@@ -1,21 +1,21 @@
-###############################################################################
-# Immich internal route (Traefik file provider)                               #
-#                                                                             #
+################################################################################
+# Immich internal route (Traefik file provider)                                #
+#                                                                              #
 # Drop this into the directory the internal Traefik watches                    #
 # (`--providers.file.directory`, the `traefik-conf` volume mounted at /conf,   #
 # i.e. /volume1/Docker/traefik/conf-internal), then restart traefik-internal.  #
-#                                                                             #
+#                                                                              #
 # Local devices use this route so large uploads skip Cloudflare's request size #
-# limit. The external Traefik keeps its own route for the same hostname, so    #
-# don't copy this file there: it has no edge-media chain.                      #
-#                                                                             #
+# limit. Don't copy this file to the external Traefik, which uses              #
+# immich-external.yml for the same hostname: this one has no edge-media chain. #
+#                                                                              #
 # The file provider does NOT expand environment variables, so replace the      #
-# placeholders below before use:                                              #
+# placeholders below before use:                                               #
 #   immich.bricksandblocks.net   -> the domain Immich is served on             #
 #   docker-2.bricksandblocks.net -> the host running immich-compose.yml        #
 #   2283                         -> the published port from that compose file, #
 #                                   if you changed it                          #
-###############################################################################
+################################################################################
 
 http:
   routers:
